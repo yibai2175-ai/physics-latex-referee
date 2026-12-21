@@ -1,0 +1,50 @@
+{
+  "name": "physics-latex-referee",
+  "version": "1.0.0",
+  "description": "Zero-dependency deterministic 9-check 3-state (VERIFIED/REFUTED/UNDECIDED) physics LaTeX linter, auto-fixer CLI, and reusable GitHub Action.",
+  "type": "module",
+  "bin": {
+    "physics-latex-referee": "./bin/physics-latex-referee.mjs"
+  },
+  "exports": {
+    ".": "./lib/latex-audit.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "examples",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/selftest.mjs",
+    "self-test": "node lib/latex-audit.mjs --self-test",
+    "lint:examples": "node bin/physics-latex-referee.mjs examples/clean_ssh_paper.tex"
+  },
+  "keywords": [
+    "latex",
+    "latex-linter",
+    "physics",
+    "arxiv",
+    "scientific-writing",
+    "academic-writing",
+    "revtex",
+    "github-action",
+    "cli",
+    "mcp"
+  ],
+  "author": "Yibai Studio / ActionBridge Labs <yibai2175@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://yibai2175-ai.github.io/physics-latex-checker/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yibai2175-ai/physics-latex-referee.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yibai2175-ai/physics-latex-referee/issues"
+  }
+}

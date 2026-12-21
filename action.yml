@@ -1,0 +1,100 @@
+name: 'Physics LaTeX Referee'
+description: 'Zero-dependency deterministic 9-check, 3-state (VERIFIED / REFUTED / UNDECIDED) physics LaTeX linter & auto-fixer with Markdown step summary.'
+author: 'Yibai Studio / ActionBridge Labs'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Path to a .tex file or directory to scan recursively.'
+    required: false
+    default: '.'
+  strict:
+    description: 'Fail with exit code 1 on UNDECIDED (warning-only) verdicts as well as REFUTED.'
+    required: false
+    default: 'false'
+  fix:
+    description: 'Run the deterministic auto-fixer and report before/after scores.'
+    required: false
+    default: 'false'
+  in-place:
+    description: 'Write auto-fixes back to source .tex files (implies fix=true).'
+    required: false
+    default: 'false'
+  fail-on-refuted:
+    description: 'Exit the workflow step with code 1 when the linter fails.'
+    required: false
+    default: 'true'
+
+outputs:
+  verdict:
+    description: 'Aggregate 3-state verdict: VERIFIED, UNDECIDED, or REFUTED.'
+    value: ${{ steps.lint.outputs.verdict }}
+  score:
+    description: 'Minimum manuscript score across scanned .tex files (10-100).'
+    value: ${{ steps.lint.outputs.score }}
+  files-scanned:
+    description: 'Number of .tex files scanned.'
+    value: ${{ steps.lint.outputs.files_scanned }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Run Physics LaTeX Referee
+      id: lint
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_FIX: ${{ inputs.fix }}
+        INPUT_IN_PLACE: ${{ inputs.in-place }}
+        INPUT_FAIL_ON_REFUTED: ${{ inputs.fail-on-refuted }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        ARGS=()
+        MD_ARGS=("--markdown")
+        if [ "$INPUT_STRICT" = "true" ]; then
+          ARGS+=("--strict")
+          MD_ARGS+=("--strict")
+        fi
+        if [ "$INPUT_FIX" = "true" ] || [ "$INPUT_IN_PLACE" = "true" ]; then
+          ARGS+=("--fix")
+          MD_ARGS+=("--fix")
+        fi
+        if [ "$INPUT_IN_PLACE" = "true" ]; then
+          ARGS+=("--in-place")
+        fi
+
+        set +e
+        JSON_FILE="$(mktemp)"
+        MD_FILE="$(mktemp)"
+
+        node "$ACTION_PATH/bin/physics-latex-referee.mjs" "${MD_ARGS[@]}" "$INPUT_PATH" > "$MD_FILE"
+        node "$ACTION_PATH/bin/physics-latex-referee.mjs" "${ARGS[@]}" --json "$INPUT_PATH" > "$JSON_FILE"
+        EXIT_CODE=$?
+        set -e
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$MD_FILE" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        cat "$MD_FILE"
+
+        VERDICT="$(node -e "const d = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.verdict);" "$JSON_FILE")"
+        SCORE="$(node -e "const d = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.minScore);" "$JSON_FILE")"
+        COUNT="$(node -e "const d = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.filesScanned);" "$JSON_FILE")"
+
+        echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "files_scanned=$COUNT" >> "$GITHUB_OUTPUT"
+
+        rm -f "$JSON_FILE" "$MD_FILE"
+
+        if [ "$INPUT_FAIL_ON_REFUTED" = "true" ] && [ "$EXIT_CODE" -ne 0 ]; then
+          exit "$EXIT_CODE"
+        fi
