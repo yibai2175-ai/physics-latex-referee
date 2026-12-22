@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,6 +12,10 @@ const ENGINE = path.join(ROOT, 'lib', 'latex-audit.mjs');
 const CLI = path.join(ROOT, 'bin', 'physics-latex-referee.mjs');
 const CLEAN_TEX = path.join(ROOT, 'examples', 'clean_ssh_paper.tex');
 const FLAWED_TEX = path.join(ROOT, 'examples', 'flawed_quantum_draft.tex');
+
+function sha256File(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
 
 function runNode(script, args = [], cwd = ROOT) {
   return spawnSync(process.execPath, [script, ...args], {
@@ -62,11 +67,20 @@ function runNode(script, args = [], cwd = ROOT) {
   assert.ok(flawedData.minScore < 50, `Expected low score, got ${flawedData.minScore}`);
 }
 
-// 5. --markdown on clean and flawed
+// 5. --markdown on clean (PASS badge) and flawed (FAIL badge) with EN/JP checker links
 {
+  const mdClean = runNode(CLI, ['--markdown', CLEAN_TEX]);
+  assert.equal(mdClean.status, 0);
+  assert.match(mdClean.stdout, /## Physics LaTeX Referee Report/);
+  assert.match(mdClean.stdout, /img\.shields\.io\/badge\/LaTeX_Audit-PASS-brightgreen/);
+  assert.match(mdClean.stdout, /\| Check \| Verdict \| Finding \| Fix Guidance \|/);
+  assert.match(mdClean.stdout, /https:\/\/yibai2175-ai\.github\.io\/tools\/physics-latex-checker\//);
+  assert.match(mdClean.stdout, /https:\/\/yibai2175-ai\.github\.io\/jp\/tools\/physics-latex-checker\//);
+
   const md = runNode(CLI, ['--markdown', FLAWED_TEX]);
   assert.equal(md.status, 1);
   assert.match(md.stdout, /## Physics LaTeX Referee Report/);
+  assert.match(md.stdout, /img\.shields\.io\/badge\/LaTeX_Audit-FAIL-red/);
   assert.match(md.stdout, /\| Check \| Verdict \| Finding \| Fix Guidance \|/);
   assert.match(md.stdout, /`REFUTED`/);
   assert.match(md.stdout, /lab#linter/);
@@ -84,6 +98,50 @@ function runNode(script, args = [], cwd = ROOT) {
   try {
     const tmpFlawed = path.join(tmpDir, 'draft.tex');
     fs.copyFileSync(FLAWED_TEX, tmpFlawed);
+
+    // 6b. --fix-preview outputs unified diff and preserves source SHA-256 identically
+    const hashBefore = sha256File(tmpFlawed);
+    const previewRes = runNode(CLI, ['--fix-preview', tmpFlawed]);
+    const hashAfter = sha256File(tmpFlawed);
+    assert.equal(previewRes.status, 0, `Expected exit 0 for --fix-preview, got ${previewRes.status}: ${previewRes.stderr}`);
+    assert.equal(hashAfter, hashBefore, '--fix-preview must NOT mutate source .tex file');
+    assert.match(previewRes.stdout, /^--- a\//m);
+    assert.match(previewRes.stdout, /^\+\+\+ b\//m);
+    assert.match(previewRes.stdout, /^@@ -\d+,\d+ \+\d+,\d+ @@$/m);
+    assert.match(previewRes.stdout, /^-/m);
+    assert.match(previewRes.stdout, /^\+.*\\mathrm\{d\}f/m);
+    assert.match(previewRes.stderr, /\[FIX-PREVIEW\].*source unchanged/);
+
+    // 6c. --fix-preview on clean file emits empty diff and leaves SHA-256 unchanged
+    const tmpClean = path.join(tmpDir, 'clean.tex');
+    fs.copyFileSync(CLEAN_TEX, tmpClean);
+    const cleanHashBefore = sha256File(tmpClean);
+    const cleanPreview = runNode(CLI, ['--fix-preview', tmpClean]);
+    assert.equal(cleanPreview.status, 0);
+    assert.equal(cleanPreview.stdout, '');
+    assert.equal(sha256File(tmpClean), cleanHashBefore);
+    assert.match(cleanPreview.stderr, /no changes needed/);
+
+    // 6d. --fix-preview --markdown embeds diff block and preserves SHA-256
+    const mdPreview = runNode(CLI, ['--fix-preview', '--markdown', tmpFlawed]);
+    assert.equal(mdPreview.status, 0);
+    assert.equal(sha256File(tmpFlawed), hashBefore);
+    assert.match(mdPreview.stdout, /```diff/);
+    assert.match(mdPreview.stdout, /fix-preview \(non-mutating\)/);
+
+    // 6e. --fix-preview --json includes diff field and wroteInPlace=false
+    const jsonPreview = runNode(CLI, ['--fix-preview', '--json', tmpFlawed]);
+    assert.equal(jsonPreview.status, 0);
+    assert.equal(sha256File(tmpFlawed), hashBefore);
+    const previewJson = JSON.parse(jsonPreview.stdout);
+    assert.equal(previewJson.fixPreview, true);
+    assert.equal(previewJson.results[0].fix.wroteInPlace, false);
+    assert.match(previewJson.results[0].fix.diff, /^@@ /m);
+
+    // 6f. --fix-preview combined with --in-place exits with code 2
+    const conflictRes = runNode(CLI, ['--fix-preview', '--in-place', tmpFlawed]);
+    assert.equal(conflictRes.status, 2);
+    assert.equal(sha256File(tmpFlawed), hashBefore);
 
     const fixInPlace = runNode(CLI, ['--fix', '--in-place', '--json', tmpFlawed]);
     assert.equal(fixInPlace.status, 0);
@@ -116,13 +174,17 @@ function runNode(script, args = [], cwd = ROOT) {
     assert.equal(mixedDirData.filesScanned, 2);
     assert.equal(mixedDirData.verdict, 'REFUTED');
 
-    // 8. --strict on warning-only UNDECIDED file
+    // 8. --strict on warning-only UNDECIDED file (+ WARN shields.io badge)
     const warnFile = path.join(tmpDir, 'warn.tex');
     fs.writeFileSync(warnFile, '$\\frac{df}{dk}$\n', 'utf8');
 
     const warnDefault = runNode(CLI, [warnFile]);
     assert.equal(warnDefault.status, 0, 'UNDECIDED should exit 0 without --strict');
     assert.match(warnDefault.stdout, /UNDECIDED/);
+
+    const warnMd = runNode(CLI, ['--markdown', warnFile]);
+    assert.equal(warnMd.status, 0);
+    assert.match(warnMd.stdout, /img\.shields\.io\/badge\/LaTeX_Audit-WARN-yellow/);
 
     const warnStrict = runNode(CLI, ['--strict', warnFile]);
     assert.equal(warnStrict.status, 1, 'UNDECIDED should exit 1 with --strict');
@@ -140,4 +202,4 @@ function runNode(script, args = [], cwd = ROOT) {
   }
 }
 
-console.log('[PASS] physics-latex-referee selftest OK: engine, clean, flawed, --json, --markdown, --fix, --in-place, dir-scan, --strict, contradiction-refute');
+console.log('[PASS] physics-latex-referee selftest OK: engine, clean, flawed, --json, --markdown (PASS/WARN/FAIL badges), --fix-preview (SHA-256 non-mutating unified diff), --fix, --in-place, dir-scan, --strict, contradiction-refute');
