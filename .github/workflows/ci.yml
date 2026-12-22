@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax check
+        run: |
+          node --check bin/physics-latex-referee.mjs
+          node --check lib/latex-audit.mjs
+          node --check test/selftest.mjs
+      - name: Run unit and integration tests
+        run: npm test
+      - name: Run engine self-test
+        run: npm run self-test
+      - name: Run CLI smoke check on clean example
+        run: npm run lint:examples
