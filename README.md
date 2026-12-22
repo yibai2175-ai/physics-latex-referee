@@ -4,6 +4,7 @@
 
 Catch broken math delimiters, subscript/Greek/vector notation drift, italic differentials, unclosed commutators, missing `\label{eq:...}` tags, APS/PRB two-column overflows, unit mistakes, and deterministic arithmetic/identity contradictions **before** submitting to arXiv, PRB, PRL, or Nature Physics.
 
+[![CI](https://github.com/yibai2175-ai/physics-latex-referee/actions/workflows/ci.yml/badge.svg)](https://github.com/yibai2175-ai/physics-latex-referee/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B%20%7C%2022-339933.svg)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
@@ -13,6 +14,14 @@ Catch broken math delimiters, subscript/Greek/vector notation drift, italic diff
 - **Free Browser Sandbox (no login, no API key):** [https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter)
 - **Complete Physics LaTeX Verification Guide:** [https://yibai2175-ai.github.io/physics-latex-checker/](https://yibai2175-ai.github.io/physics-latex-checker/)
 - **Remote MCP Server (Claude Code / Agents):** `claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+
+---
+
+## Visual Preview & Case Study
+
+![9 Deterministic LaTeX Checks + SymPy Lindblad & Euler Proofs in GitHub Actions](https://yibai2175-ai.github.io/assets/devto/fig_5333160.png)
+
+> **See this verification & visual pipeline in production:** [SymPy-Verified STEM Physics Explainer Reel Case Study](https://yibai2175-ai.github.io/case-studies/stem-physics-explainer-reel/)
 
 ---
 
