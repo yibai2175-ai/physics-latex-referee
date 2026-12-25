@@ -151,7 +151,7 @@ $ node bin/physics-latex-referee.mjs --markdown examples/flawed_quantum_draft.te
 | `PHYSICAL_UNITS` | `UNDECIDED` | Missing \hbar in quantum time-evolution/commutator without explicit \hbar = 1 declaration; Thermal ratio E/T or \beta=1/T omits k_B without declaring k_B = 1; Italic physical unit(s) inside math mode (15 meV) | State natural-unit conventions explicitly (\hbar = 1, k_B = 1) and wrap units in \mathrm{...} or \text{...}. |
 | `NUMERIC_IDENTITY_SANITY` | `VERIFIED` | Scanned 7 math block(s) with zero deterministic arithmetic, trig, probability, or negative-norm contradictions. | No action needed. |
 
-> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v2.0 ($24)](https://yibai4.gumroad.com/l/lekie)
+> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v3.0 ($24)](https://yibai4.gumroad.com/l/lekie)
 ````
 
 #### `--fix-preview` Unified Diff (Non-Mutating)
@@ -248,9 +248,9 @@ Or test immediately in your browser at [/lab#linter](https://actionbridge-mcp-hf
 | **Browser Linter (`/lab#linter`)** | Instant zero-login 9-check audit + 1-click Auto-Fix in any browser | **Free** | [Open `/lab#linter`](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) |
 | **Interactive Checker (EN / JP)** | Instant arXiv, APS/PRB, and Nature Physics notation & referee checks | **Free** | [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) |
 | **SEO Verification Guide** | Full checklist for arXiv, APS/PRB, and Nature Physics notation & referee checks | **Free** | [Read Guide](https://yibai2175-ai.github.io/physics-latex-checker/) |
-| **Pack 02 v2.0 — AI Physics Referee Cross-Audit & SymPy Suite** | Full SymPy Hamiltonian hermiticity, chiral/TRS/PHS symmetry, Berry curvature & residual verification workflows | **`$24`** | [Get Pack 02 v2.0](https://yibai4.gumroad.com/l/lekie) |
+| **Pack 02 v3.0 — AI Physics Referee Cross-Audit & SymPy Suite** | Full SymPy Hamiltonian hermiticity, chiral/TRS/PHS symmetry, Berry curvature & residual verification workflows | **`$24`** | [Get Pack 02 v3.0](https://yibai4.gumroad.com/l/lekie) |
 | **Pack 04 — Symbolic Calculus & Verification Kit** | Automated analytical derivation, unit consistency, and SymPy verification notebooks | **`$14 w/ CALC14`** | [Get Pack 04](https://yibai4.gumroad.com/l/evgdqu) |
-| **Mega-Bundle v6.4 Master — All-Access Suite (`438` entries)** | Complete research + STEM visualization + SymPy verification + MCP suite across Packs 01–06 (`438` entries, `67% OFF`, reg. `$59`) | **`$135 → $45 w/ BUNDLE45` (`67% OFF`, reg. `$59`)** | [Get Mega-Bundle v6.4 Master](https://yibai4.gumroad.com/l/hrtmnw) |
+| **All-Access Bundle v5.0 (Packs 01-06)** | Complete research + STEM visualization + SymPy verification + MCP suite across Packs 01–06 (`67% OFF`, reg. `$59`) | **`$135 → $45 w/ BUNDLE45` (`67% OFF`, reg. `$59`)** | [Get All-Access Bundle v5.0](https://yibai4.gumroad.com/l/hrtmnw) |
 
 ---
 
@@ -275,25 +275,25 @@ console.log(fixed.beforeScore, '->', fixed.afterScore, fixed.fixedLatex);
 
 ## Live 24-Model Interactive Physics Lab, 22-Tool MCP Playground & Storefront
 
-Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `1920x1080` PNG & WebM export), **`22` live read-only `/mcp` tools (`44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links)**, and **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
+Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `1920x1080` PNG & WebM export), **`22` live read-only `/mcp` tools (`actionbridge-mcp v2.2.0`, `44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links; `5,883` tok / `95/100 PASS`, `BURIED_NORMATIVE_CONSTRAINT`)**, and **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
 
 | Resource | Link |
 | :--- | :--- |
 | **Live 24-Model Interactive Physics Lab (`/lab`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab) |
-| **Live 22-Tool MCP Playground (`/playground`)** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) |
-| **Glama MCP Connector** | [glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp) |
+| **Live 22-Tool MCP Playground (`/playground`, `v2.2.0`)** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) · [Dogfood Audit (`5,883` tok / `95/100 PASS`)](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood) |
+| **Glama MCP Connector (`TDQS 4.2/5.0`)** | [glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp) |
 | **Live 1080p Showcase (`/showcase`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase) |
 | **Free Browser Tools Hub (`30/30` EN/JP, `60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)** | [EN](https://yibai2175-ai.github.io/tools/) · [JP](https://yibai2175-ai.github.io/jp/tools/) |
 | **Tool #23: RFC 9728 PRM JSON & `WWW-Authenticate` Generator** | [EN](https://yibai2175-ai.github.io/tools/rfc9728-prm-json-generator/) · [JP](https://yibai2175-ai.github.io/jp/tools/rfc9728-prm-json-generator/) |
 | **Tool #24: OAuth 2.1 JWT `aud`/`iss`/`scope` & PKCE Inspector** | [EN](https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/) |
 | **Tool #25: `stdio` → Streamable HTTP + OAuth 2.1 Migrator** | [EN](https://yibai2175-ai.github.io/tools/mcp-stdio-to-streamable-http-migrator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-stdio-to-streamable-http-migrator/) |
-| **Tool #26: `307/308` Redirect, CORS & JSON-RPC Simulator** | [EN](https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/) |
+| **Tool #26: `307/308` Redirect, CORS & JSON-RPC Simulator** (`7` scenarios + Caddy, `HTTPS_DOWNGRADE_REDIRECT`, `BROWSER_ORIGIN_BLOCKED`) | [EN](https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/) |
 | **Tool #27: Legacy HTTP+SSE → Streamable HTTP Migrator** | [EN](https://yibai2175-ai.github.io/tools/mcp-sse-to-streamable-http-migrator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/) |
 | **Tool #28: OAuth 2.1 Least-Privilege Scope & Step-Up Auth Designer** | [EN](https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-oauth-scope-matrix-designer/) |
 | **Tool #29: DCR vs CIMD Client Registration Advisor** | [EN](https://yibai2175-ai.github.io/tools/mcp-dcr-cimd-registration-advisor/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/) |
 | **Tool #30: MCP Compliance Readiness Scorecard** | [EN](https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/) |
 | **Pack 06 `v6.0` — Production MCP & OAuth 2.1 Kit (`$19` w/ `MCP19`)** | [yibai4.gumroad.com/l/wzhtph](https://yibai4.gumroad.com/l/wzhtph) |
-| **Mega-Bundle v6.4 Master (`438` entries, `$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`)** | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
+| **All-Access Bundle v5.0 (Packs 01-06)** (`$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`) | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
 | **48h Done-For-You MCP Migration Sprint (`$149`)** | [yibai4.gumroad.com/l/tzjabr](https://yibai4.gumroad.com/l/tzjabr) |
 
 ---
