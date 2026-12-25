@@ -197,9 +197,96 @@ function runNode(script, args = [], cwd = ROOT) {
     assert.equal(badMathFix.status, 1);
     const badMathData = JSON.parse(badMathFix.stdout);
     assert.equal(badMathData.verdict, 'REFUTED');
+
+    // 10. Expanded Check #9 physics contradictions (strictly never auto-fixed)
+    const physicsContradictions = [
+      // Density-matrix trace & purity
+      '$\\mathrm{Tr}(\\rho) = 1.5$',
+      '$\\operatorname{Tr}(\\rho) = 0$',
+      '$\\text{Tr}(\\rho) = -1$',
+      '$\\mathrm{Tr}(\\rho) = 1.000002$',
+      '$\\mathrm{Tr}(\\hat{\\rho}) = 2$',
+      '$\\mathrm{Tr}(\\rho^2) = 1.2$',
+      '$\\operatorname{Tr}(\\rho^2) = -0.1$',
+      '$\\text{Tr}(\\rho^{2}) = \\frac{3}{2}$',
+      // Relativistic kinematics
+      '$\\gamma = 0.5$',
+      '$\\gamma = -2$',
+      '$\\gamma = 0.999998$',
+      '$v/c = 1.3$',
+      '$v/c = -1.2$',
+      '$\\frac{v}{c} = 1.5$',
+      '$\\frac{v}{c} = \\frac{4}{3}$',
+      // Negative variance / squared uncertainty
+      '$\\sigma^2 = -0.5$',
+      '$\\sigma_x^2 = -1$',
+      '$\\mathrm{Var}(X) = -2$',
+      '$\\operatorname{Var}(X) = -0.25$',
+      '$(\\Delta x)^2 = -1.2$'
+    ];
+
+    const physBadFile = path.join(tmpDir, 'phys_bad.tex');
+    for (const expr of physicsContradictions) {
+      fs.writeFileSync(physBadFile, `${expr}\n`, 'utf8');
+      const rAudit = runNode(CLI, ['--json', physBadFile]);
+      assert.equal(rAudit.status, 1, `Expected exit 1 (REFUTED) for ${expr}, got ${rAudit.status}`);
+      const jAudit = JSON.parse(rAudit.stdout);
+      assert.equal(jAudit.verdict, 'REFUTED', `Expected REFUTED overall for ${expr}`);
+      const chk9 = jAudit.results[0].checks.find((c) => c.id === 'NUMERIC_IDENTITY_SANITY');
+      assert.equal(chk9.verdict, 'REFUTED', `Expected Check #9 REFUTED for ${expr}`);
+    }
+
+    // Confirm --fix never alters or clears Check #9 physics contradictions
+    const combinedBad = [
+      '$\\mathrm{Tr}(\\rho) = 1.5$',
+      '$\\mathrm{Tr}(\\rho^2) = 1.2$',
+      '$\\gamma = 0.5$',
+      '$v/c = 1.3$',
+      '$\\sigma^2 = -0.5$',
+      '$(\\Delta x)^2 = -1.2$'
+    ].join('\n') + '\n';
+    fs.writeFileSync(physBadFile, combinedBad, 'utf8');
+    const physFix = runNode(CLI, ['--fix', '--json', physBadFile]);
+    assert.equal(physFix.status, 1);
+    const physFixData = JSON.parse(physFix.stdout);
+    assert.equal(physFixData.verdict, 'REFUTED');
+    assert.equal(physFixData.results[0].fix.fixCount, 0);
+    assert.equal(physFixData.results[0].fix.fixedLatex, combinedBad);
+
+    // 11. Clean valid boundary expressions must stay VERIFIED (exit 0, score 100)
+    const physicsValidCases = [
+      '$\\mathrm{Tr}(\\rho) = 1$',
+      '$\\operatorname{Tr}(\\rho) = 1.000001$',
+      '$\\mathrm{Tr}(\\rho^2) = 0.5$',
+      '$\\mathrm{Tr}(\\rho^2) = 1$',
+      '$\\mathrm{Tr}(\\rho^2) = 0$',
+      '$\\gamma = 1.25$',
+      '$\\gamma = 1$',
+      '$v/c = 0.8$',
+      '$v/c = 1$',
+      '$\\frac{v}{c} = -1$',
+      '$\\sigma^2 = 0.25$',
+      '$\\sigma^2 = 0$',
+      '$\\mathrm{Var}(X) = 0.5$',
+      '$(\\Delta x)^2 = 1.2$',
+      '$(\\Delta x)^2 = 0$',
+      '$\\mathrm{Tr}(\\rho H) = 2.5$'
+    ];
+
+    const physOkFile = path.join(tmpDir, 'phys_ok.tex');
+    for (const expr of physicsValidCases) {
+      fs.writeFileSync(physOkFile, `${expr}\n`, 'utf8');
+      const rOk = runNode(CLI, ['--json', physOkFile]);
+      assert.equal(rOk.status, 0, `Expected exit 0 (VERIFIED) for ${expr}, got ${rOk.status}: ${rOk.stdout}`);
+      const jOk = JSON.parse(rOk.stdout);
+      assert.equal(jOk.verdict, 'VERIFIED', `Expected VERIFIED overall for ${expr}`);
+      assert.equal(jOk.minScore, 100, `Expected 100/100 for ${expr}`);
+      const chk9Ok = jOk.results[0].checks.find((c) => c.id === 'NUMERIC_IDENTITY_SANITY');
+      assert.equal(chk9Ok.verdict, 'VERIFIED', `Expected Check #9 VERIFIED for ${expr}`);
+    }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 
-console.log('[PASS] physics-latex-referee selftest OK: engine, clean, flawed, --json, --markdown (PASS/WARN/FAIL badges), --fix-preview (SHA-256 non-mutating unified diff), --fix, --in-place, dir-scan, --strict, contradiction-refute');
+console.log('[PASS] physics-latex-referee selftest OK: engine, clean, flawed, --json, --markdown (PASS/WARN/FAIL badges), --fix-preview (SHA-256 non-mutating unified diff), --fix, --in-place, dir-scan, --strict, contradiction-refute, expanded-physics-checks (20 refuted + 16 valid boundary)');

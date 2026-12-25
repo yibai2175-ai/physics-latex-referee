@@ -49,7 +49,7 @@ LLMs hallucinate when reviewing equations. `physics-latex-referee` runs **100% d
 | 6 | `EQUATION_LABELS` | Numbered `equation`/`align`/`gather`/`multline` rows missing `\label{eq:...}` or broken `\ref`/`\eqref` targets | Yes |
 | 7 | `COLUMN_OVERFLOW` | Narrow APS/PRB two-column rows exceeding the 75-token width budget without `split`/`multline` | Yes |
 | 8 | `PHYSICAL_UNITS` | Missing `\hbar` or `k_{\mathrm{B}}` (without explicit natural-unit declaration) and italic units (`15 meV`) | Yes |
-| 9 | `NUMERIC_IDENTITY_SANITY` | Deterministic contradictions like `2 + 2 = 5`, `\sin^2(\theta) + \cos^2(\theta) = 2`, `P(x) = -0.3`, `\|v\|^2 = -4`, `\langle\psi\|\psi\rangle = -1` | Never (refuses to guess math) |
+| 9 | `NUMERIC_IDENTITY_SANITY` | Deterministic contradictions including `2 + 2 = 5`, `\sin^2(\theta) + \cos^2(\theta) = 2`, `P(x) = -0.3`, `\|v\|^2 = -4`, `\langle\psi\|\psi\rangle = -1`, density-matrix trace/purity (`\mathrm{Tr}(\rho) \neq 1`, `\mathrm{Tr}(\rho^2) \notin [0,1]`), relativistic limits (`\gamma < 1`, `\|v/c\| > 1`), and negative variance/uncertainty (`\sigma^2 < 0`, `\mathrm{Var}(X) < 0`, `(\Delta x)^2 < 0`) | Never (refuses to guess math) |
 
 ---
 
@@ -149,9 +149,9 @@ $ node bin/physics-latex-referee.mjs --markdown examples/flawed_quantum_draft.te
 | `EQUATION_LABELS` | `REFUTED` | Missing \label{eq:...} in Line 5 (\begin{equation}), Line 9 (\begin{align}) \| Undefined \ref/\eqref target(s): eq:chiral_sym | Add \label{eq:name} to every numbered equation/align row (or \notag for intermediate algebraic steps). |
 | `COLUMN_OVERFLOW` | `REFUTED` | Row exceeds 75-token single-column budget without split/multline: Line 9 (133 tokens, numerator 103 tokens). | Break wide numerators/chains with \begin{split} or \begin{multline}, or factor out an auxiliary dimensionless symbol. |
 | `PHYSICAL_UNITS` | `UNDECIDED` | Missing \hbar in quantum time-evolution/commutator without explicit \hbar = 1 declaration; Thermal ratio E/T or \beta=1/T omits k_B without declaring k_B = 1; Italic physical unit(s) inside math mode (15 meV) | State natural-unit conventions explicitly (\hbar = 1, k_B = 1) and wrap units in \mathrm{...} or \text{...}. |
-| `NUMERIC_IDENTITY_SANITY` | `VERIFIED` | Scanned 7 math block(s) with zero deterministic arithmetic, trig, probability, or negative-norm contradictions. | No action needed. |
+| `NUMERIC_IDENTITY_SANITY` | `VERIFIED` | Scanned 7 math block(s) with zero deterministic arithmetic, trig, probability, norm, density-matrix, relativistic, or variance contradictions. | No action needed. |
 
-> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v3.0 ($24)](https://yibai4.gumroad.com/l/lekie)
+> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v4.1 ($24)](https://yibai4.gumroad.com/l/lekie)
 ````
 
 #### `--fix-preview` Unified Diff (Non-Mutating)
@@ -241,16 +241,17 @@ Or test immediately in your browser at [/lab#linter](https://actionbridge-mcp-hf
 
 ## Go Deeper: SymPy Verification & Research Kits
 
-`physics-latex-referee` handles deterministic **LaTeX notation, typography, structural, and elementary identity checks**. When you need full **symbolic SymPy Hamiltonian proofs, Berry curvature / Chern number residual checks, and reproducible STEM kits**, upgrade with the companion packs from Yibai Studio:
+`physics-latex-referee` handles deterministic **LaTeX notation, typography, structural, and elementary physics/identity contradiction checks**. Pair it with the open-source [`sympy-physics-verifier` (`c08d273`)](https://github.com/yibai2175-ai/sympy-physics-verifier) 3-state residual engine or companion research packs from Yibai Studio:
 
 | Resource | What You Get | Price | Link |
 | :--- | :--- | :---: | :--- |
-| **Browser Linter (`/lab#linter`)** | Instant zero-login 9-check audit + 1-click Auto-Fix in any browser | **Free** | [Open `/lab#linter`](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) |
+| **Browser Linter (`/lab#linter`)** | Instant zero-login 9-check audit + 1-click Auto-Fix in any browser (`actionbridge-mcp-00077-zzk` live) | **Free** | [Open `/lab#linter`](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) |
+| **SymPy Physics Verifier (`c08d273`)** | Open-source 3-state (`VERIFIED`/`REFUTED`/`UNDECIDED`) symbolic residual engine for physics claims | **Free / OSS** | [sympy-physics-verifier](https://github.com/yibai2175-ai/sympy-physics-verifier) |
 | **Interactive Checker (EN / JP)** | Instant arXiv, APS/PRB, and Nature Physics notation & referee checks | **Free** | [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) |
 | **SEO Verification Guide** | Full checklist for arXiv, APS/PRB, and Nature Physics notation & referee checks | **Free** | [Read Guide](https://yibai2175-ai.github.io/physics-latex-checker/) |
-| **Pack 02 v3.0 — AI Physics Referee Cross-Audit & SymPy Suite** | Full SymPy Hamiltonian hermiticity, chiral/TRS/PHS symmetry, Berry curvature & residual verification workflows | **`$24`** | [Get Pack 02 v3.0](https://yibai4.gumroad.com/l/lekie) |
+| **Pack 02 v4.1 — AI Physics Referee Cross-Audit & SymPy Suite** | Full SymPy Hamiltonian hermiticity, chiral/TRS/PHS symmetry, Berry curvature & residual verification workflows | **`$24`** | [Get Pack 02 v4.1](https://yibai4.gumroad.com/l/lekie) |
 | **Pack 04 — Symbolic Calculus & Verification Kit** | Automated analytical derivation, unit consistency, and SymPy verification notebooks | **`$14 w/ CALC14`** | [Get Pack 04](https://yibai4.gumroad.com/l/evgdqu) |
-| **All-Access Bundle v5.0 (Packs 01-06)** | Complete research + STEM visualization + SymPy verification + MCP suite across Packs 01–06 (`67% OFF`, reg. `$59`) | **`$135 → $45 w/ BUNDLE45` (`67% OFF`, reg. `$59`)** | [Get All-Access Bundle v5.0](https://yibai4.gumroad.com/l/hrtmnw) |
+| **All-Access Bundle v6.5 (Packs 01-06)** | Complete research + STEM visualization + SymPy verification + MCP suite across Packs 01–06 (`67% OFF`, reg. `$59`) | **`$135 → $45 w/ BUNDLE45` (`67% OFF`, reg. `$59`)** | [Get All-Access Bundle v6.5](https://yibai4.gumroad.com/l/hrtmnw) |
 
 ---
 
@@ -275,12 +276,12 @@ console.log(fixed.beforeScore, '->', fixed.afterScore, fixed.fixedLatex);
 
 ## Live 24-Model Interactive Physics Lab, 22-Tool MCP Playground & Storefront
 
-Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `1920x1080` PNG & WebM export), **`22` live read-only `/mcp` tools (`actionbridge-mcp v2.2.0`, `44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links; `5,883` tok / `95/100 PASS`, `BURIED_NORMATIVE_CONSTRAINT`)**, and **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
+Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `1920x1080` PNG & WebM export), **`22` live read-only `/mcp` tools (`actionbridge-mcp v2.2.0`, revision `actionbridge-mcp-00077-zzk` live, `44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links; `5,883` tok / `95/100 PASS`, `BURIED_NORMATIVE_CONSTRAINT`)**, and **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
 
 | Resource | Link |
 | :--- | :--- |
 | **Live 24-Model Interactive Physics Lab (`/lab`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab) |
-| **Live 22-Tool MCP Playground (`/playground`, `v2.2.0`)** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) · [Dogfood Audit (`5,883` tok / `95/100 PASS`)](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood) |
+| **Live 22-Tool MCP Playground (`/playground`, `v2.2.0`, `actionbridge-mcp-00077-zzk`)** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) · [Dogfood Audit (`5,883` tok / `95/100 PASS`)](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood) |
 | **Glama MCP Connector (`TDQS 4.2/5.0`)** | [glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp) |
 | **Live 1080p Showcase (`/showcase`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase) |
 | **Free Browser Tools Hub (`30/30` EN/JP, `60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)** | [EN](https://yibai2175-ai.github.io/tools/) · [JP](https://yibai2175-ai.github.io/jp/tools/) |
@@ -293,7 +294,7 @@ Explore 24 deterministic, browser-native 60fps physics and math simulations (zer
 | **Tool #29: DCR vs CIMD Client Registration Advisor** | [EN](https://yibai2175-ai.github.io/tools/mcp-dcr-cimd-registration-advisor/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/) |
 | **Tool #30: MCP Compliance Readiness Scorecard** | [EN](https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/) |
 | **Pack 06 `v6.0` — Production MCP & OAuth 2.1 Kit (`$19` w/ `MCP19`)** | [yibai4.gumroad.com/l/wzhtph](https://yibai4.gumroad.com/l/wzhtph) |
-| **All-Access Bundle v5.0 (Packs 01-06)** (`$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`) | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
+| **All-Access Bundle v6.5 (Packs 01-06)** (`$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`) | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
 | **48h Done-For-You MCP Migration Sprint (`$149`)** | [yibai4.gumroad.com/l/tzjabr](https://yibai4.gumroad.com/l/tzjabr) |
 
 ---

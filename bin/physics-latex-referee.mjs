@@ -402,7 +402,7 @@ function formatMarkdownReport(results, summary) {
   }
 
   lines.push(
-    '> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v2.0 ($24)](https://yibai4.gumroad.com/l/lekie)'
+    '> Powered by [physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee) · Guide: [EN](https://yibai2175-ai.github.io/tools/physics-latex-checker/) / [JP](https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/) · Free browser sandbox: [/lab#linter](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter) · Need SymPy Hamiltonian & Berry curvature verification? [Pack 02 v4.1 ($24)](https://yibai4.gumroad.com/l/lekie)'
   );
   lines.push('');
   return lines.join('\n');
